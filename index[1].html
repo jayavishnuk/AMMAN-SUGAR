@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f3d24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Amman Sugars" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Amman Sugars — Brown Sugar daily sales, 3 salesperson windows, incoming & outgoing stock prices, partial payment tracking, accounts, and monthly profit/loss report." />
+  <title>Amman Sugars — Brown Sugar Stock &amp; Daily Sales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="firebaseAuthGate" class="firebase-auth-gate" role="dialog" aria-modal="true" aria-labelledby="firebaseAuthTitle">
+    <form id="firebaseLoginForm" class="firebase-auth-card">
+      <div class="firebase-auth-mark">AS</div>
+      <p class="firebase-auth-eyebrow">AMMAN SUGAR • SECURE CLOUD</p>
+      <h1 id="firebaseAuthTitle">Administrator login</h1>
+      <p class="firebase-auth-copy">Sign in to access your stock, sales, accounts and reports across devices.</p>
+      <label for="firebaseLoginEmail">Administrator email</label>
+      <input id="firebaseLoginEmail" type="email" autocomplete="username" required placeholder="you@example.com" />
+      <label for="firebaseLoginPassword">Password</label>
+      <input id="firebaseLoginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password" />
+      <button id="firebaseLoginBtn" type="submit">Sign in securely</button>
+      <p id="authMessage" class="firebase-auth-message" role="status">Sign in with your AMMAN-SUGAR administrator account.</p>
+    </form>
+  </div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar no-print" aria-label="Main Navigation">
+      <div class="brand">
+        <div class="brand-mark"><img src="./logo.jpg" alt="Amman Sugars Logo" /></div>
+        <div class="brand-text">
+          <span class="brand-name" id="sidebarBusinessName">Amman Sugars</span>
+          <span class="brand-sub">Brown Sugar • Stock &amp; Sales</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="stock-in" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+          <span>Incoming Stock</span>
+        </button>
+        <button class="nav-item" data-view="sales-windows" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>3 Sales Windows</span>
+        </button>
+        <button class="nav-item" data-view="accounts" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+          <span>Accounts &amp; Dues</span>
+        </button>
+        <button class="nav-item" data-view="reports" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Monthly Report</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="live-stock-pill">
+          <span class="pill-label">Brown Sugar Available</span>
+          <strong class="pill-value" id="sidebarStockBalance">0 kg (0 Bags)</strong>
+        </div>
+        <button class="btn btn-outline btn-full" id="openSettingsDesktop" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings &amp; Backup
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <!-- Top Header -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <div class="mobile-brand-mark"><img src="./logo.jpg" alt="Amman Sugars Logo" /></div>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Amman Sugars — Brown Sugar daily sales &amp; stock</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="cloudUserLabel" class="cloud-user-label" aria-live="polite">Cloud: connecting…</span>
+          <button class="btn btn-outline btn-sm" id="cloudSignOutBtn" type="button" hidden>Sign out</button>
+          <button class="btn btn-amber btn-sm-mobile" id="quickStockInBtn" type="button">
+            <span>+ Stock In</span>
+          </button>
+          <button class="btn btn-primary btn-sm-mobile" id="quickSaleBtn" type="button">
+            <span>+ New Sale</span>
+          </button>
+          <button class="icon-btn mobile-only" id="openSettingsMobile" type="button" aria-label="Settings and Backup">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Views Container -->
+      <main class="content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard" aria-labelledby="pageTitle">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="grid-2col">
+            <!-- 3 Salespersons Today Snapshot -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">3 Sales Windows — Today</h2>
+                  <p class="card-desc">Open any person's window or rename them anytime</p>
+                </div>
+                <div class="toolbar">
+                  <button class="btn btn-outline btn-xs" id="dashEditNamesBtn" type="button">Edit Names</button>
+                  <button class="btn btn-ghost btn-xs" data-goto="sales-windows" type="button">Open All →</button>
+                </div>
+              </div>
+              <div id="dashboardSalespersons" class="salesperson-mini-list"></div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Daily Transactions</h2>
+                  <p class="card-desc">Latest incoming Brown Sugar stock, paid bills, partial payments &amp; credit sales</p>
+                </div>
+                <button class="btn btn-ghost btn-xs" data-goto="accounts" type="button">Full Daybook →</button>
+              </div>
+              <div id="dashboardRecentActivity" class="activity-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: INCOMING STOCK -->
+        <section class="view" id="view-stock-in">
+          <div class="kpi-grid" id="stockInKpis"></div>
+
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2 class="card-title">Incoming Brown Sugar Stock Register</h2>
+                <p class="card-desc">Track incoming 1 kg, 5 kg, 10 kg &amp; 30 kg bags with purchase price and transport expense</p>
+              </div>
+              <div class="toolbar">
+                <input type="search" id="stockInSearch" class="input input-sm" placeholder="Search supplier, bag size..." aria-label="Search incoming stock" />
+                <select id="stockInMonthFilter" class="input input-sm" aria-label="Filter incoming stock by month"></select>
+                <button class="btn btn-amber" id="addStockInBtn" type="button">+ Add Incoming Stock</button>
+              </div>
+            </div>
+            <div class="table-responsive" id="stockInTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: 3 SALES WINDOWS -->
+        <section class="view" id="view-sales-windows">
+          <div class="windows-bar">
+            <div class="window-tabs" role="tablist" aria-label="Salesperson Windows">
+              <button class="window-tab active" data-window="all" role="tab" type="button">All 3 Windows</button>
+              <button class="window-tab" data-window="p1" role="tab" type="button" id="tabNameP1">Person 1</button>
+              <button class="window-tab" data-window="p2" role="tab" type="button" id="tabNameP2">Person 2</button>
+              <button class="window-tab" data-window="p3" role="tab" type="button" id="tabNameP3">Person 3</button>
+            </div>
+            <div class="windows-controls">
+              <select id="salesPayFilter" class="input input-sm" aria-label="Filter sales by payment status">
+                <option value="all">All Payment Status</option>
+                <option value="partial">Partial / Half Paid</option>
+                <option value="credit">Full Due (Unpaid)</option>
+                <option value="paid">Fully Paid</option>
+              </select>
+              <input type="date" id="salesDateFilter" class="input input-sm" aria-label="Filter sales by date" />
+              <button class="btn btn-ghost btn-xs" id="clearSalesDateBtn" type="button">Reset</button>
+              <button class="btn btn-outline btn-xs" id="editNamesBtn" type="button">Edit Person 1/2/3 Names</button>
+            </div>
+          </div>
+
+          <div id="salesWindowsContainer" class="sales-windows-grid"></div>
+        </section>
+
+        <!-- VIEW 4: ACCOUNTS & LEDGER -->
+        <section class="view" id="view-accounts">
+          <div class="kpi-grid" id="accountsKpis"></div>
+
+          <div class="accounts-subtabs">
+            <button class="subtab active" data-acct-tab="daybook" type="button">Daily Daybook</button>
+            <button class="subtab" data-acct-tab="receivables" type="button">Customer Dues &amp; Partial Paid</button>
+            <button class="subtab" data-acct-tab="payables" type="button">Supplier Payables</button>
+            <button class="subtab" data-acct-tab="expenses" type="button">Business Expenses</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h2 class="card-title" id="accountsSectionTitle">Daily Account Daybook</h2>
+                <p class="card-desc" id="accountsSectionDesc">Complete log of money received and paid</p>
+              </div>
+              <div class="toolbar">
+                <select id="receivablesFilter" class="input input-sm" hidden aria-label="Filter pending customer dues">
+                  <option value="all">All Pending (Partial + Full Due)</option>
+                  <option value="partial">Partial / Half Paid Only</option>
+                  <option value="unpaid">Full Unpaid Credit Only</option>
+                </select>
+                <input type="search" id="accountsSearch" class="input input-sm" placeholder="Search customer, supplier, note..." aria-label="Search accounts" />
+                <button class="btn btn-outline btn-sm" id="addExpenseBtn" type="button">+ Other Expense</button>
+              </div>
+            </div>
+            <div id="accountsContentWrap"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: MONTHLY REVIEW REPORT -->
+        <section class="view" id="view-reports">
+          <div class="report-controls card no-print">
+            <div class="report-controls-inner">
+              <div class="control-group">
+                <label for="reportMonthSelect" class="field-label">Select Review Month</label>
+                <input type="month" id="reportMonthSelect" class="input" />
+              </div>
+              <div class="report-actions">
+                <button class="btn btn-outline" id="exportCsvBtn" type="button">Export CSV (Excel)</button>
+                <button class="btn btn-primary" id="printReportBtn" type="button">Print / Save PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Report Sheet -->
+          <div id="monthlyReportSheet" class="report-sheet"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav no-print" aria-label="Mobile Navigation">
+      <button class="bottom-nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="bottom-nav-item" data-view="stock-in" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>
+        <span>Stock In</span>
+      </button>
+      <button class="bottom-nav-item" data-view="sales-windows" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>3 Sales</span>
+      </button>
+      <button class="bottom-nav-item" data-view="accounts" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        <span>Accounts</span>
+      </button>
+      <button class="bottom-nav-item" data-view="reports" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        <span>Report</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: INCOMING STOCK -->
+  <div class="modal-backdrop" id="stockInModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stockInModalTitle">
+      <div class="modal-header">
+        <h3 id="stockInModalTitle">Record Incoming Brown Sugar Stock</h3>
+        <button class="icon-btn" data-close-modal="stockInModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="stockInForm" class="modal-body">
+        <input type="hidden" id="stockInId" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="siDate">Date</label>
+            <input type="date" id="siDate" class="input" required />
+          </div>
+          <div class="form-field">
+            <label for="siGrade">Brown Sugar Bag Size</label>
+            <select id="siGrade" class="input" required></select>
+          </div>
+          <div class="form-field span-2">
+            <label for="siSupplier">Mill / Supplier Name</label>
+            <input type="text" id="siSupplier" class="input" placeholder="e.g. Supplier / Sugar Mill Name" required />
+          </div>
+          <div class="form-field">
+            <label for="siBags">Number of Bags</label>
+            <input type="number" id="siBags" class="input" inputmode="decimal" step="0.01" min="0.01" placeholder="e.g. 50" required />
+            <small class="field-hint" id="siKgHint">Total weight: 0 kg</small>
+          </div>
+          <div class="form-field">
+            <label for="siPricePerBag">Purchase Price / Bag</label>
+            <input type="number" id="siPricePerBag" class="input" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 550" required />
+            <small class="field-hint" id="siPerKgHint">Per kg: —</small>
+          </div>
+          <div class="form-field">
+            <label for="siTransport">Transport / Loading Expense</label>
+            <input type="number" id="siTransport" class="input" inputmode="decimal" step="0.01" min="0" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="siPayMethod">Payment Status</label>
+            <select id="siPayMethod" class="input">
+              <option value="Paid (Bank/UPI)">Full Paid (Bank/UPI)</option>
+              <option value="Paid (Cash)">Full Paid (Cash)</option>
+              <option value="Partial">Half / Partial Paid</option>
+              <option value="Credit">Full Credit (Pay Later)</option>
+            </select>
+          </div>
+          <div class="form-field span-2" id="siPaidNowWrap" hidden>
+            <label for="siPaidAmount">Amount Paid Now</label>
+            <div class="partial-row">
+              <input type="number" id="siPaidAmount" class="input" inputmode="decimal" step="0.01" min="0" value="0" />
+              <button class="btn btn-outline btn-sm" id="siHalfBtn" type="button">50% Half</button>
+            </div>
+            <small class="field-hint" id="siPendingHint">Pending to supplier: —</small>
+          </div>
+          <div class="form-field span-2">
+            <label for="siNotes">Notes / Bill No.</label>
+            <input type="text" id="siNotes" class="input" placeholder="Optional invoice or vehicle number" />
+          </div>
+        </div>
+        <div class="calc-preview" id="siCalcPreview">
+          <span>Total Stock Expense:</span>
+          <strong id="siTotalPreview">0</strong>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="stockInModal" type="button">Cancel</button>
+          <button class="btn btn-amber" type="submit">Save Incoming Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: OUTGOING SALE -->
+  <div class="modal-backdrop" id="saleModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="saleModalTitle">
+      <div class="modal-header">
+        <h3 id="saleModalTitle">Record Outgoing Brown Sugar Sale</h3>
+        <button class="icon-btn" data-close-modal="saleModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="saleForm" class="modal-body">
+        <input type="hidden" id="saleId" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="soSalesperson">Salesperson Window</label>
+            <select id="soSalesperson" class="input" required></select>
+          </div>
+          <div class="form-field">
+            <label for="soDate">Sale Date</label>
+            <input type="date" id="soDate" class="input" required />
+          </div>
+          <div class="form-field">
+            <label for="soGrade">Brown Sugar Bag Size</label>
+            <select id="soGrade" class="input" required></select>
+            <small class="field-hint" id="soStockAvailHint">Available: —</small>
+          </div>
+          <div class="form-field">
+            <label for="soCustomer">Buyer / Shop Name</label>
+            <input type="text" id="soCustomer" class="input" placeholder="e.g. Customer or Shop Name" required />
+          </div>
+          <div class="form-field">
+            <label for="soBags">Bags Sold</label>
+            <input type="number" id="soBags" class="input" inputmode="decimal" step="0.01" min="0.01" placeholder="e.g. 5" required />
+            <small class="field-hint" id="soKgHint">Total weight: 0 kg</small>
+          </div>
+          <div class="form-field">
+            <label for="soPricePerBag">Selling Price / Bag</label>
+            <input type="number" id="soPricePerBag" class="input" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 620" required />
+            <small class="field-hint" id="soPerKgHint">Per kg: —</small>
+          </div>
+
+          <!-- Payment Status Segmented Choice -->
+          <div class="form-field span-2">
+            <label>Payment Status</label>
+            <div class="pay-status-pills" role="radiogroup" aria-label="Sale Payment Status">
+              <button type="button" class="pay-pill active" data-pay-type="full">Full Paid</button>
+              <button type="button" class="pay-pill" data-pay-type="partial">Half / Partial Paid</button>
+              <button type="button" class="pay-pill" data-pay-type="credit">Full Credit (Due)</button>
+            </div>
+            <input type="hidden" id="soPayType" value="full" />
+          </div>
+
+          <div class="form-field" id="soPayModeWrap">
+            <label for="soPayMethod">Received Via</label>
+            <select id="soPayMethod" class="input">
+              <option value="Cash">Cash</option>
+              <option value="UPI / Online">UPI / Online</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+
+          <div class="form-field" id="soPaidNowWrap" hidden>
+            <label for="soPaidAmount">Amount Paid Now</label>
+            <div class="partial-row">
+              <input type="number" id="soPaidAmount" class="input" inputmode="decimal" step="0.01" min="0" value="0" />
+              <button class="btn btn-outline btn-sm" id="soHalfBtn" type="button">50% Half</button>
+            </div>
+            <small class="field-hint pending-text" id="soPendingHint">Pending balance: —</small>
+          </div>
+
+          <div class="form-field span-2">
+            <label for="soNotes">Notes</label>
+            <input type="text" id="soNotes" class="input" placeholder="Optional delivery or payment note" />
+          </div>
+        </div>
+        <div class="calc-preview" id="soCalcPreview">
+          <div>
+            <span>Total Sale Amount:</span>
+            <strong id="soTotalPreview">0</strong>
+          </div>
+          <div class="profit-hint" id="soProfitPreview">Est. Profit: —</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="saleModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Sale</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: OTHER BUSINESS EXPENSE -->
+  <div class="modal-backdrop" id="expenseModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+      <div class="modal-header">
+        <h3 id="expenseModalTitle">Record Business Expense</h3>
+        <button class="icon-btn" data-close-modal="expenseModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="expenseForm" class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="exDate">Date</label>
+            <input type="date" id="exDate" class="input" required />
+          </div>
+          <div class="form-field">
+            <label for="exCategory">Category</label>
+            <select id="exCategory" class="input">
+              <option value="Godown Rent">Godown Rent</option>
+              <option value="Labour / Loading">Labour / Loading</option>
+              <option value="Transport / Fuel">Transport / Fuel</option>
+              <option value="Packaging / Bags">Packaging / Bags</option>
+              <option value="Electricity & Bills">Electricity &amp; Bills</option>
+              <option value="Other Expense">Other Expense</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="exAmount">Amount</label>
+            <input type="number" id="exAmount" class="input" inputmode="decimal" step="0.01" min="0.01" required />
+          </div>
+          <div class="form-field">
+            <label for="exMode">Paid From</label>
+            <select id="exMode" class="input">
+              <option value="Cash">Cash</option>
+              <option value="UPI / Bank">UPI / Bank</option>
+            </select>
+          </div>
+          <div class="form-field span-2">
+            <label for="exNote">Description</label>
+            <input type="text" id="exNote" class="input" placeholder="e.g. Monthly godown rent or unloading crew" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="expenseModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RENAME 3 SALESPERSONS -->
+  <div class="modal-backdrop" id="renameModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+      <div class="modal-header">
+        <h3 id="renameModalTitle">Edit Salesperson Names</h3>
+        <button class="icon-btn" data-close-modal="renameModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="renameForm" class="modal-body">
+        <p class="field-hint">Customize the names of the 3 separate sales windows as you wish.</p>
+        <div class="form-grid">
+          <div class="form-field span-2">
+            <label for="renP1">Person 1 Name</label>
+            <input type="text" id="renP1" class="input" required />
+          </div>
+          <div class="form-field span-2">
+            <label for="renP2">Person 2 Name</label>
+            <input type="text" id="renP2" class="input" required />
+          </div>
+          <div class="form-field span-2">
+            <label for="renP3">Person 3 Name</label>
+            <input type="text" id="renP3" class="input" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="renameModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Names</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & BACKUP -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Amman Sugars — Settings &amp; Backup</h3>
+        <button class="icon-btn" data-close-modal="settingsModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="settingsForm" class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="setBizName">Company Name</label>
+            <input type="text" id="setBizName" class="input" required />
+          </div>
+          <div class="form-field">
+            <label for="setCurrency">Currency Symbol</label>
+            <select id="setCurrency" class="input">
+              <option value="₹">₹ (INR)</option>
+              <option value="$">$ (USD)</option>
+              <option value="€">€ (EUR)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="AED ">AED</option>
+              <option value="RM ">RM</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="setP1Name">Person 1 Name</label>
+            <input type="text" id="setP1Name" class="input" required />
+          </div>
+          <div class="form-field">
+            <label for="setP2Name">Person 2 Name</label>
+            <input type="text" id="setP2Name" class="input" required />
+          </div>
+          <div class="form-field span-2">
+            <label for="setP3Name">Person 3 Name</label>
+            <input type="text" id="setP3Name" class="input" required />
+          </div>
+          <div class="form-field span-2">
+            <label>Brown Sugar Bag Options (Fixed)</label>
+            <div class="fixed-bags-info">1 kg Bag • 5 kg Bag • 10 kg Bag • 30 kg Bag</div>
+          </div>
+        </div>
+
+        <div class="settings-divider"></div>
+        <div class="backup-section">
+          <h4>Backup &amp; Reset</h4>
+          <p class="field-hint">All data is stored on your device. Export JSON backups regularly or transfer between Android, iOS, and Google Chrome on PC.</p>
+          <div class="backup-actions">
+            <button class="btn btn-outline btn-sm" id="exportJsonBtn" type="button">Export Backup (.json)</button>
+            <label class="btn btn-outline btn-sm file-btn">
+              Import Backup (.json)
+              <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+            </label>
+            <button class="btn btn-danger-outline btn-sm" id="resetAllBtn" type="button">Clear All Data</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="settingsModal" type="button">Close</button>
+          <button class="btn btn-primary" type="submit">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
